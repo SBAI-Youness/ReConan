@@ -25,6 +25,7 @@ ReConan is designed for **digital reconnaissance and relationship analysis**. In
 - **Database**: SQL Server
 - **Data Access**: JDBC
 - **JSON Parsing**: Jackson Databind
+- **OSINT Sources**: Shodan, Hunter.io, RDAP/WHOIS (domains), Google libphonenumber (phone numbers)
 - **Build Tool**: Maven
 
 ## Architecture

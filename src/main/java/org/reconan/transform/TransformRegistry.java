@@ -12,6 +12,8 @@ public class TransformRegistry {
     public TransformRegistry() {
         register(EntityType.IP_ADDRESS,     new ShodanTransform());
         register(EntityType.DOMAIN, new HunterTransform());
+        register(EntityType.DOMAIN, new WhoisTransform());
+        register(EntityType.PHONE,  new PhoneLookupTransform());
         register(EntityType.EMAIL,  new HunterEmailVerifyTransform());
         register(EntityType.PERSON, new HunterEmailFinderTransform());
     }
