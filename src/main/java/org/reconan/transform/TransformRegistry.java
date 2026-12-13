@@ -14,6 +14,7 @@ public class TransformRegistry {
         register(EntityType.DOMAIN, new HunterTransform());
         register(EntityType.DOMAIN, new WhoisTransform());
         register(EntityType.PHONE,  new PhoneLookupTransform());
+        register(EntityType.IMAGE,  new ImageReverseSearchTransform());
         register(EntityType.EMAIL,  new HunterEmailVerifyTransform());
         register(EntityType.PERSON, new HunterEmailFinderTransform());
     }

@@ -11,4 +11,5 @@ public class OsintConfig {
 
     public static final String SHODAN_KEY = dotenv.get("SHODAN_API_KEY", null);
     public static final String HUNTER_KEY = dotenv.get("HUNTER_API_KEY", null);
+    public static final String SERPAPI_KEY = dotenv.get("SERPAPI_API_KEY", null);
 }
