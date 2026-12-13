@@ -21,6 +21,10 @@ public class ViewLoader {
         primaryStage = stage;
     }
 
+    public static Stage getPrimaryStage() {
+        return primaryStage;
+    }
+
     /**
      * Loads a view from FXML and sets it as the current scene.
      * @param fxmlPath Path to the FXML file relative to resources.

@@ -21,6 +21,7 @@ import javafx.scene.control.TextField;
 import javafx.scene.control.TextArea;
 import javafx.stage.FileChooser;
 import javafx.stage.Stage;
+import javafx.stage.WindowEvent;
 import javafx.scene.control.Dialog;
 import javafx.scene.control.Button;
 import org.reconan.graph.GraphManager;
@@ -109,6 +110,9 @@ public class InvestigationWorkspaceController {
         actionPanel.setManaged(false);
 
         setupZoomAndPanning();
+
+        // Ask to save when the window is closed, like "Back to Menu" does
+        ViewLoader.getPrimaryStage().setOnCloseRequest(this::handleWindowClose);
     }
 
     private void setupZoomAndPanning() {
@@ -541,9 +545,31 @@ public class InvestigationWorkspaceController {
 
     @FXML
     private void handleBackToMenu() {
+        if (confirmLeave()) {
+            returnToMainMenu();
+        }
+    }
+
+    /**
+     * Called when the user closes the window (X button, Alt+F4...) while in the workspace.
+     * Asks the same Save / Don't Save / Cancel question; Cancel keeps the window open.
+     */
+    private void handleWindowClose(WindowEvent event) {
+        if (confirmLeave()) {
+            System.out.println("Terminal: Closing ReConan...");
+        } else {
+            event.consume(); // Cancel: stop the window from closing
+        }
+    }
+
+    /**
+     * Asks whether to save the investigation before leaving the workspace.
+     *
+     * @return true to go on leaving (after saving if "Save" was chosen), false if "Cancel" was chosen.
+     */
+    private boolean confirmLeave() {
         if (currentInvestigation == null) {
-            ViewLoader.loadView("/fxml/main_menu.fxml", "ReConan - Main Menu");
-            return;
+            return true;
         }
 
         Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
@@ -559,15 +585,13 @@ public class InvestigationWorkspaceController {
         styleDialog(alert);
 
         Optional<ButtonType> result = alert.showAndWait();
-        if (result.isPresent()) {
-            if (result.get() == saveButton) {
-                saveCurrentInvestigation();
-                returnToMainMenu();
-            } else if (result.get() == dontSaveButton) {
-                returnToMainMenu();
-            }
-            // If Cancel, do nothing
+        if (result.isEmpty() || result.get() == cancelButton) {
+            return false; // Cancel (or dialog closed): stay in the workspace
         }
+        if (result.get() == saveButton) {
+            saveCurrentInvestigation();
+        }
+        return true;
     }
 
     private void saveCurrentInvestigation() {
@@ -601,6 +625,8 @@ public class InvestigationWorkspaceController {
 
     private void returnToMainMenu() {
         System.out.println("Terminal: Returning to Main Menu...");
+        // The main menu has nothing to save: closing the window there should not ask anymore
+        ViewLoader.getPrimaryStage().setOnCloseRequest(null);
         ViewLoader.loadView("/fxml/main_menu.fxml", "ReConan - Main Menu");
     }
 
@@ -611,7 +637,7 @@ public class InvestigationWorkspaceController {
         Entity target = selectedEntity;
         System.out.println("Terminal: Run Transform called on [" + target.getType() + "] -> \"" + target.getValue() + "\"");
 
-        new Thread(() -> {
+        Thread worker = new Thread(() -> {
             List<Entity> results = investigationService.enrich(target);
 
             Platform.runLater(() -> {
@@ -647,7 +673,9 @@ public class InvestigationWorkspaceController {
                 styleDialog(done);
                 done.showAndWait();
             });
-        }).start();
+        }, "transform-worker");
+        worker.setDaemon(true); // closing the window quits the app even if a lookup is still running
+        worker.start();
     }
 
     private void styleDialog(Dialog<?> dialog) {
